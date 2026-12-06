@@ -14,6 +14,11 @@ const path = require('node:path');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+// In Netlify Server, bundled code lives under netlify/server while runtime
+// assets are included at the project root. Locally, both live in the repo root.
+const APP_ROOT = fs.existsSync(path.join(APP_ROOT, 'index.html'))
+  ? __dirname
+  : path.resolve(__dirname, '../..');
 const DATABASE_URL = process.env.DATABASE_URL;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -35,7 +40,7 @@ const sslConfig = (() => {
     throw new Error('PGSSLROOTCERT wajib diatur untuk koneksi PostgreSQL yang aman.');
   }
 
-  const absoluteCertPath = path.resolve(__dirname, certPath);
+  const absoluteCertPath = path.resolve(APP_ROOT, certPath);
 
   if (!fs.existsSync(absoluteCertPath)) {
     throw new Error(`Sertifikat SSL tidak ditemukan: ${absoluteCertPath}`);
@@ -207,7 +212,7 @@ app.use((req, res, next) => {
   if (blocked.has(req.path) || req.path.startsWith('/tests/') || req.path.toLowerCase().endsWith('.md') || req.path.toLowerCase().endsWith('.sql')) return res.status(404).send('Not found');
   next();
 });
-app.use(express.static(__dirname, {
+app.use(express.static(APP_ROOT, {
   index:'index.html', dotfiles:'deny', etag:true, maxAge:0,
   setHeaders(res, filePath) {
     const ext = path.extname(filePath).toLowerCase();
@@ -252,7 +257,7 @@ app.post('/api/admin/reset-demo', requireAdmin, async (req, res) => {
   try {
     await transaction(async client => {
       await client.query('TRUNCATE TABLE katalog, vendor, penawaran, po, operasional, surat_jalan, keuangan_margin, pajak RESTART IDENTITY CASCADE');
-      const seed = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8');
+      const seed = fs.readFileSync(path.join(APP_ROOT, 'seed.sql'), 'utf8');
       await client.query(seed);
       await audit(client, 'demo_reset', null, null, req, 'admin');
     });
@@ -336,7 +341,7 @@ app.delete('/api/admin/erp/:table/delete/:id', requireAdmin, writeLimiter, async
   } catch (err) { res.status(err.status || 500).json({ error:errorMessage(err, 'Data gagal dihapus.') }); }
 });
 
-app.get('/admin', (_req, res) => { res.set('Cache-Control','no-store'); res.sendFile(path.join(__dirname, 'admin.html')); });
+app.get('/admin', (_req, res) => { res.set('Cache-Control','no-store'); res.sendFile(path.join(APP_ROOT, 'admin.html')); });
 app.get(/.*/, (req, res) => req.path.startsWith('/api/') ? res.status(404).json({ error:'API route tidak ditemukan.' }) : res.sendFile(path.join(__dirname, 'index.html')));
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error:'Ukuran data melebihi batas 64 KB.' });
