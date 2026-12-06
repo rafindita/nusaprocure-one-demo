@@ -345,11 +345,17 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error:'Terjadi kesalahan pada server.' });
 });
 
-const server = app.listen(PORT, () => console.log(`NusaProcure public demo berjalan pada port ${PORT}`));
-function shutdown(signal) {
-  console.log(`[server] ${signal}: shutting down`);
-  server.close(() => pool.end().finally(() => process.exit(0)));
-  setTimeout(() => process.exit(1), 10000).unref();
+module.exports = app;
+
+// Local development uses a standalone Express listener. Netlify imports the
+// exported app and starts it through its own server runtime.
+if (require.main === module) {
+  const server = app.listen(PORT, () => console.log(`NusaProcure public demo berjalan pada port ${PORT}`));
+  function shutdown(signal) {
+    console.log(`[server] ${signal}: shutting down`);
+    server.close(() => pool.end().finally(() => process.exit(0)));
+    setTimeout(() => process.exit(1), 10000).unref();
+  }
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
