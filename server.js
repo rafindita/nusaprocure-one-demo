@@ -16,7 +16,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 // In Netlify Server, bundled code lives under netlify/server while runtime
 // assets are included at the project root. Locally, both live in the repo root.
-const APP_ROOT = fs.existsSync(path.join(APP_ROOT, 'index.html'))
+const APP_ROOT = fs.existsSync(path.join(__dirname, 'index.html'))
   ? __dirname
   : path.resolve(__dirname, '../..');
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -342,7 +342,7 @@ app.delete('/api/admin/erp/:table/delete/:id', requireAdmin, writeLimiter, async
 });
 
 app.get('/admin', (_req, res) => { res.set('Cache-Control','no-store'); res.sendFile(path.join(APP_ROOT, 'admin.html')); });
-app.get(/.*/, (req, res) => req.path.startsWith('/api/') ? res.status(404).json({ error:'API route tidak ditemukan.' }) : res.sendFile(path.join(__dirname, 'index.html')));
+app.get(/.*/, (req, res) => req.path.startsWith('/api/') ? res.status(404).json({ error:'API route tidak ditemukan.' }) : res.sendFile(path.join(APP_ROOT, 'index.html')));
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error:'Ukuran data melebihi batas 64 KB.' });
   if (err instanceof SyntaxError && 'body' in err) return res.status(400).json({ error:'Format JSON tidak valid.' });
