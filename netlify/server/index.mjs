@@ -10,3 +10,14 @@ import app from "../../server.js";
 app.listen(Number(process.env.PORT) || 3000, () => {
   console.log("NusaProcure public demo berjalan pada port Netlify.");
 });
+
+// Runtime files read or served by server.js must be included in the server bundle.
+export const config = {
+  includedFiles: [
+    "../../certs/prod-ca-2021.crt",
+    "../../seed.sql",
+    "../../*.html",
+    "../../*.js",
+    "../../*.css"
+  ]
+};
