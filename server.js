@@ -16,7 +16,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 // In Netlify Server, bundled code lives under netlify/server while runtime
 // assets are included at the project root. Locally, both live in the repo root.
-const APP_ROOT = fs.existsSync(path.join(__dirname, 'index.html'))
+const APP_ROOT = fs.existsSync(path.join(APP_ROOT, 'index.html'))
   ? __dirname
   : path.resolve(__dirname, '../..');
 const DATABASE_URL = process.env.DATABASE_URL;
