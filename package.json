@@ -14,9 +14,10 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@netlify/server": "^0.1.6",
     "express": "^5.2.1",
-    "pg": "^8.16.3",
+    "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
-    "express-rate-limit": "^8.1.0"
+    "pg": "^8.16.3"
   }
 }
