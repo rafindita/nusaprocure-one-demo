@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#101c2e">
+    <meta name="color-scheme" content="light dark">
+    <meta name="application-name" content="NusaProcure One">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="author" content="NusaProcure Solutions">
+    <meta name="description" content="NusaProcure One — ruang kerja demonstrasi untuk proses procurement, vendor, order, pengiriman, keuangan, dan pelaporan.">
+    <title>NusaProcure One | Procurement &amp; Supply Operations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="experience.css">
+</head>
+<body>
+<div class="demo-notice" role="status" aria-live="polite"><i class="fa-solid fa-circle-info"></i> PUBLIC DEMO · DATA SIMULASI · PERUBAHAN TERSIMPAN DI RUANG DEMO BERSAMA</div>
+
+<!-- GLOBAL LOADER -->
+<div id="globalLoader" class="global-loader">
+    <div class="loader-inner">
+        <div class="loader-logo"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="loader-text">NusaProcure One</div>
+        <div class="loader-sub">Procurement &amp; Supply Operations · Public Demo</div>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <div class="loader-status" id="loaderStatus">Memuat sistem...</div>
+    </div>
+</div>
+
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="mainSidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="brand-info">
+                <span class="brand-name">NusaProcure</span>
+                <span class="brand-tag">PROCUREMENT SUITE</span>
+            </div>
+        </div>
+        <div class="nav-scroll" id="sidebarMenu"></div>
+        <div class="sidebar-footer">
+            <div class="sf-user">
+                <div class="sf-avatar">GD</div>
+                <div class="sf-info">
+                    <span>Guest Workspace</span>
+                    <span class="sf-role">Shared Demo Environment</span>
+                </div>
+            </div>
+            <div class="sf-actions">
+                <a class="sf-btn" href="/admin" title="Panel Administrator" aria-label="Panel Administrator"><i class="fa-solid fa-shield-halved"></i></a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+        <header class="topbar">
+            <div class="breadcrumbs-area">
+                <button class="sidebar-toggle-btn" onclick="App.toggleSidebar()"><i class="fa-solid fa-bars-staggered"></i></button>
+                <div class="breadcrumbs" id="breadcrumbs">Overview</div>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn-demo-guide" type="button" onclick="App.openDemoGuide()" aria-haspopup="dialog"><i class="fa-regular fa-compass"></i><span>Panduan Demo</span></button>
+                <div id="topbarClock"></div>
+                <div id="syncStatus" class="sync-status" data-state="ok" title="Status sinkronisasi database demo" role="status" aria-live="polite">Live · menunggu</div>
+                <button class="icon-btn" type="button" aria-label="Ganti tema tampilan" title="Toggle Tema" onclick="App.toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                <button class="notif-btn" type="button" aria-label="Buka notifikasi" onclick="App.showNotifications()" id="notifBtn">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notif-dot" id="notifDot"></span>
+                </button>
+            </div>
+        </header>
+        <a class="skip-link" href="#appRoot">Lewati navigasi</a>
+        <div class="content-scrollable" id="appRoot" tabindex="-1"></div>
+    </main>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="notifPanel" class="notif-panel">
+    <div class="notif-panel-header">
+        <strong>Notifikasi Sistem</strong>
+        <button onclick="App.closeNotifPanel()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="notifPanelBody" class="notif-panel-body"></div>
+</div>
+<div id="notifOverlay" class="notif-backdrop" onclick="App.closeNotifPanel()"></div>
+
+<!-- MODAL FORM CRUD -->
+<div id="modalData" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">Formulir Data</h3>
+                <p id="modalSubtitle"></p>
+            </div>
+            <button class="close-modal" onclick="App.closeModal('modalData')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="modalFormContainer"></div>
+        <div class="modal-footer">
+            <button class="btn-ghost" onclick="App.closeModal('modalData')"><i class="fa-solid fa-xmark"></i> Batal</button>
+            <button class="btn-primary" id="btnSubmitForm" onclick="App.submitForm()"><i class="fa-solid fa-floppy-disk"></i> Simpan Data</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI DELETE -->
+<div id="modalDelete" class="modal-overlay">
+    <div class="modal-box" style="max-width:420px;">
+        <div class="modal-header">
+            <h3>Konfirmasi Hapus</h3>
+            <button class="close-modal" onclick="App.closeModal('modalDelete')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align:center;padding:10px 0;">
+                <div style="font-size:52px;color:var(--danger);margin-bottom:16px;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <p style="font-weight:700;font-size:16px;margin-bottom:8px;">Yakin ingin menghapus data ini?</p>
+                <p style="color:var(--text-muted);font-size:13px;" id="deleteConfirmText">Data yang dihapus tidak dapat dikembalikan.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-ghost" onclick="App.closeModal('modalDelete')">Batal</button>
+            <button class="btn-danger" id="btnConfirmDelete"><i class="fa-solid fa-trash"></i> Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+<!-- SIDE PANEL DETAIL -->
+<div id="panelDetail" class="side-panel">
+    <div class="panel-header">
+        <div>
+            <h3 id="detailTitle">Detail Rekaman</h3>
+            <p id="detailSubtitle"></p>
+        </div>
+        <div class="panel-header-actions">
+            <button class="panel-action-btn" id="panelEditBtn" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="App.closeDetailPanel()" class="close-icon"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+    <div class="panel-tabs" id="panelTabs"></div>
+    <div class="panel-body" id="detailContent"></div>
+</div>
+<div id="panelOverlay" class="panel-backdrop" onclick="App.closeDetailPanel()"></div>
+
+<div id="toast-container"></div>
+<script src="app.js" defer></script>
+<script src="experience.js" defer></script>
+</body>
+</html>
